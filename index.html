@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>신림1구역 상담도우미</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+      "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif;
+    background: #f2f4f6; color: #191f28; margin: 0;
+    width: 100vw; height: 100vh; overflow: hidden;
+  }
+
+  /* ===== 메인 메뉴 ===== */
+  #menu-view {
+    width: 100%; height: 100%; padding: 40px 56px;
+    display: flex; flex-direction: column;
+  }
+  .menu-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 28px; flex: 0 0 auto; }
+  .menu-title { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+  .menu-version { font-size: 14px; font-weight: 600; color: #8b95a1; }
+
+  .menu-top-btn {
+    flex: 0 0 auto; width: 100%; display: flex; align-items: center; justify-content: center; gap: 18px;
+    background: #fff2ef; border: none; border-radius: 22px; padding: 30px;
+    margin-bottom: 24px; cursor: pointer; color: #d0392a;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05); outline: none;
+  }
+  .menu-top-btn .tile-icon { width: 44px; height: 44px; }
+  .menu-top-btn .tile-icon svg { width: 100%; height: 100%; }
+  .menu-top-btn .tile-label { font-size: 26px; font-weight: 800; }
+  .menu-top-wrap { flex: 0 0 auto; }
+
+  .menu-row { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; min-height: 0; }
+  .tile-btn {
+    border: none; border-radius: 22px; cursor: pointer; outline: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .tile-btn .tile-icon { width: 48px; height: 48px; }
+  .tile-btn .tile-icon svg { width: 100%; height: 100%; }
+  .tile-btn .tile-label { font-size: 21px; font-weight: 800; }
+  .tile-btn .tile-sub { font-size: 13px; font-weight: 600; opacity: 0.7; }
+
+  .tile-blue   { background: #eff6ff; color: #1b64da; }
+  .tile-teal   { background: #f0fdf9; color: #03825a; }
+  .tile-purple { background: #f5f3ff; color: #6d28d9; }
+
+  .tile-btn:active, .menu-top-btn:active { transform: scale(0.98); }
+
+  /* ===== 계산기 뷰 ===== */
+  #calc-view {
+    display: none; width: 100%; height: 100%; padding: 28px 40px;
+    flex-direction: column;
+  }
+  #calc-view .calc-topbar { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; flex: 0 0 auto; }
+  .home-btn {
+    display: flex; align-items: center; gap: 8px; border: none; border-radius: 14px;
+    background: #191f28; color: #fff; padding: 12px 22px; font-size: 17px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .home-btn:active { transform: scale(0.97); }
+  .home-btn .arrow { font-size: 18px; }
+  #calc-view .calc-h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+
+  .calc-top-card {
+    background: #fff; border-radius: 20px; padding: 22px 32px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 36px; flex: 0 0 auto;
+  }
+  .calc-field { flex: 1 1 0; min-width: 0; }
+  .calc-field label { display: block; font-size: 16px; font-weight: 700; color: #4e5968; margin-bottom: 8px; }
+  .calc-amt-wrap { position: relative; display: flex; align-items: center; }
+  .calc-amt-wrap input {
+    width: 100%; border: 2px solid #e5e8eb; border-radius: 14px;
+    padding: 14px 56px 14px 18px; font-size: 30px; font-weight: 700;
+    color: #191f28; outline: none; font-family: inherit;
+  }
+  .calc-amt-wrap input:focus { border-color: #3182f6; }
+  .calc-amt-unit { position: absolute; right: 18px; font-size: 18px; color: #8b95a1; font-weight: 600; pointer-events: none; }
+  .calc-preview { font-size: 15px; color: #3182f6; font-weight: 700; margin-top: 6px; min-height: 18px; }
+
+  .calc-rights-field { flex: 1.1 1 0; text-align: right; border-left: 2px dashed #e5e8eb; padding-left: 36px; }
+  .calc-rights-field label { text-align: right; }
+  .calc-rights-val { font-size: 38px; font-weight: 800; color: #3182f6; white-space: nowrap; }
+
+  .calc-divider {
+    text-align: center; font-size: 20px; font-weight: 800; color: #191f28;
+    margin: 0 0 16px; flex: 0 0 auto;
+  }
+
+  .calc-grid {
+    flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 1fr); gap: 18px; min-height: 0;
+  }
+
+  .calc-unit-card {
+    border-radius: 18px; padding: 18px 22px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    display: flex; flex-direction: column; justify-content: center;
+    min-height: 0;
+  }
+  .uc-name { font-size: 26px; font-weight: 800; margin-bottom: 10px; }
+  .uc-row { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 0; }
+  .uc-label { font-size: 15px; font-weight: 600; color: #6b7684; }
+  .uc-price { font-size: 19px; font-weight: 700; color: #4e5968; }
+  .uc-danbo-label { font-size: 16px; font-weight: 700; color: #6b7684; }
+  .uc-danbo { font-size: 30px; font-weight: 800; color: #f04452; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div id="menu-view">
+  <div class="menu-header">
+    <span class="menu-title">신림1구역 상담도우미</span>
+    <span class="menu-version">v1.0</span>
+  </div>
+
+  <div class="menu-top-wrap">
+    <button class="menu-top-btn" onclick="openExternal('https://sl1.co.kr/info')">
+      <span class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+      <span class="tile-label">방문 / 예약관리</span>
+    </button>
+  </div>
+
+  <div class="menu-row">
+    <button class="tile-btn tile-blue" onclick="goToCalc()">
+      <span class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="8.01" y2="19"/><line x1="12" y1="19" x2="16" y2="19"/></svg></span>
+      <span class="tile-label">추정분담금 계산기</span>
+      <span class="tile-sub">이 화면 안에서 바로 계산</span>
+    </button>
+    <button class="tile-btn tile-teal" onclick="openExternal('https://sl1.co.kr/architecture#bd-section-unitinfo')">
+      <span class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="9" height="18"/><rect x="13" y="8" width="7" height="13"/><path d="M7 7h2M7 11h2M7 15h2"/></svg></span>
+      <span class="tile-label">평형정보</span>
+      <span class="tile-sub">새 창으로 열림</span>
+    </button>
+    <button class="tile-btn tile-purple" onclick="openExternal('https://sl1.co.kr/')">
+      <span class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg></span>
+      <span class="tile-label">신림1구역 홈페이지</span>
+      <span class="tile-sub">새 창으로 열림</span>
+    </button>
+  </div>
+</div>
+
+<div id="calc-view">
+  <div class="calc-topbar">
+    <button class="home-btn" onclick="goToMenu()"><span class="arrow">←</span> 처음으로</button>
+    <span class="calc-h1">추정분담금 계산기</span>
+  </div>
+
+  <div class="calc-top-card">
+    <div class="calc-field">
+      <label>종전자산평가금액</label>
+      <div class="calc-amt-wrap">
+        <input type="text" id="baseAsset" inputmode="numeric" placeholder="0">
+        <span class="calc-amt-unit">원</span>
+      </div>
+      <div class="calc-preview" id="baseAssetPreview"></div>
+    </div>
+    <div class="calc-field">
+      <label>추정 비례율</label>
+      <div class="calc-amt-wrap">
+        <input type="number" id="ratio" inputmode="decimal" step="0.0001" placeholder="1.0000">
+        <span class="calc-amt-unit">배</span>
+      </div>
+      <div class="calc-preview" id="ratioPreview"></div>
+    </div>
+    <div class="calc-rights-field">
+      <label>추정 권리가액</label>
+      <div class="calc-rights-val" id="rightsValue">0원</div>
+    </div>
+  </div>
+
+  <div class="calc-divider">● 평형별 추정분담금 ●</div>
+
+  <div class="calc-grid" id="rowsGrid"></div>
+</div>
+
+<script>
+function goToCalc() {
+  document.getElementById('menu-view').style.display = 'none';
+  document.getElementById('calc-view').style.display = 'flex';
+}
+function goToMenu() {
+  document.getElementById('calc-view').style.display = 'none';
+  document.getElementById('menu-view').style.display = 'flex';
+}
+function openExternal(url) {
+  window.open(url, '_blank');
+}
+</script>
+
+<script>
+const initialRows = [
+  { unit: '37',  price: 473000000 },
+  { unit: '59A', price: 742000000 },
+  { unit: '59C', price: 743000000 },
+  { unit: '59T', price: 809000000 },
+  { unit: '84A', price: 945000000 },
+  { unit: '84B', price: 952000000 },
+  { unit: '84C', price: 944000000 },
+  { unit: '84D', price: 955000000 },
+  { unit: '84E', price: 946000000 },
+  { unit: '102', price: 1089000000 },
+  { unit: '114', price: 1208000000 },
+  { unit: '142', price: 1938000000 },
+];
+
+let rows = initialRows.map((r, i) => ({ id: i, ...r }));
+
+function fmtEok(n) {
+  if (!n || isNaN(n)) return '';
+  const eok = Math.floor(Math.abs(n) / 100000000);
+  const man = Math.round((Math.abs(n) % 100000000) / 10000);
+  const sign = n < 0 ? '-' : '';
+  let s = sign;
+  if (eok > 0) s += eok + '억 ';
+  if (man > 0 || eok === 0) s += man + '만원';
+  else s += '원';
+  return s.trim();
+}
+function parseNum(str) { return +String(str).replace(/[^\d]/g, '') || 0; }
+function formatCommaInput(input) {
+  const raw = input.value.replace(/[^\d]/g, '');
+  input.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
+}
+
+const GROUP_COLORS = [
+  { bg: '#eff6ff', border: '#bfdbfe', text: '#1b64da' },
+  { bg: '#f0fdf9', border: '#a7f3d0', text: '#03825a' },
+  { bg: '#f5f3ff', border: '#ddd6fe', text: '#6d28d9' },
+  { bg: '#fff7ed', border: '#fed7aa', text: '#c2410c' },
+  { bg: '#fdf2f8', border: '#fbcfe8', text: '#be185d' },
+  { bg: '#f0f9ff', border: '#bae6fd', text: '#0369a1' },
+  { bg: '#fefce8', border: '#fde68a', text: '#a16207' },
+];
+function groupKey(unit) {
+  const m = String(unit).match(/^\d+/);
+  return m ? m[0] : (unit || '_');
+}
+function groupColor(unit) {
+  const keys = [...new Set(rows.map(r => groupKey(r.unit)))];
+  const idx = keys.indexOf(groupKey(unit));
+  return GROUP_COLORS[idx % GROUP_COLORS.length];
+}
+
+function getBaseAsset() { return parseNum(document.getElementById('baseAsset').value); }
+function getRatio() { return +document.getElementById('ratio').value || 0; }
+function getRightsValue() { return getBaseAsset() * getRatio(); }
+
+function renderTop() {
+  const base = getBaseAsset();
+  const ratio = getRatio();
+  document.getElementById('baseAssetPreview').textContent = base ? fmtEok(base) : '';
+  document.getElementById('ratioPreview').textContent = ratio ? (ratio * 100).toFixed(2) + '%' : '';
+  document.getElementById('rightsValue').textContent = fmtEok(getRightsValue()) || '0원';
+}
+
+function renderGrid() {
+  const rv = getRightsValue();
+  const grid = document.getElementById('rowsGrid');
+  grid.innerHTML = '';
+  rows.forEach(row => {
+    const danbo = row.price - rv;
+    const gc = groupColor(row.unit);
+    const card = document.createElement('div');
+    card.className = 'calc-unit-card';
+    card.style.background = gc.bg;
+    card.style.border = `2px solid ${gc.border}`;
+    card.innerHTML = `
+      <div class="uc-name" style="color:${gc.text}">${row.unit}평</div>
+      <div class="uc-row"><span class="uc-label">분양가</span><span class="uc-price">${row.price ? fmtEok(row.price) : '0원'}</span></div>
+      <div class="uc-row"><span class="uc-danbo-label">분담금</span><span class="uc-danbo">${fmtEok(danbo) || '0원'}</span></div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById('baseAsset').addEventListener('input', function() {
+  formatCommaInput(this);
+  renderTop();
+  renderGrid();
+});
+document.getElementById('ratio').addEventListener('input', () => { renderTop(); renderGrid(); });
+
+document.getElementById('baseAsset').value = (100000000).toLocaleString('ko-KR');
+document.getElementById('ratio').value = 1.0092;
+renderTop();
+renderGrid();
+</script>
+</body>
+</html>
